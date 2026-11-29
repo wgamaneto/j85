@@ -80,10 +80,10 @@ export function Navbar() {
           <div className="flex items-center justify-between h-[60px]">
             <Image
               src={logo}
-              alt="J85 Logo"
-              width={120}
-              height={120}
-              className="h-[140px] xl:w-[140px] rounded-xl"
+              alt="Garagem J85"
+              width={72}
+              height={72}
+              className="h-[60px] w-[60px] shrink-0 rounded-lg object-contain xl:h-[72px] xl:w-[72px]"
             />
             <div className="hidden lg:flex items-center gap-3">
               <Button variant="text" onClick={scrollToTop}>
