@@ -28,7 +28,8 @@
  };
  form.addEventListener('input',filter);form.addEventListener('change',filter);
  form.addEventListener('submit',event=>event.preventDefault());
- form.addEventListener('reset',()=>queueMicrotask(filter));
+ // The reset event fires before the browser restores the controls' default values.
+ form.addEventListener('reset',()=>setTimeout(filter,0));
  root.querySelector('[data-reset-catalog]')?.addEventListener('click',()=>{form.reset();search.focus();});
  filter();
  }

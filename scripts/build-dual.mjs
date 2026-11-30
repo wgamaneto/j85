@@ -1,12 +1,14 @@
 import {readFile,mkdir,writeFile,cp,rm,access} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 import {allRoutes,fullDocument} from '../src/dual/render.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.resolve(root,'dist');
 const origin='https://www.garagemj85.com.br';
 const prefix='/conceitos/lifestyle-experience/';
+const versionedAssets=Object.fromEntries(await Promise.all(['concepts.css','concepts.js'].map(async name=>[name,createHash('sha256').update(await readFile(path.join(root,'public',name))).digest('hex').slice(0,12)])));
 if(out!==path.join(root,'dist')||!out.startsWith(root))throw new Error('Unsafe build directory');
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
@@ -17,6 +19,8 @@ for(const sourceRoute of allRoutes.filter(route=>route.startsWith(prefix))){
   .replace(/<aside class="comparison"[\s\S]*?<\/aside>/,'')
   .replace('<a href="/conceitos/">Comparar as três propostas</a>','')
   .replaceAll('href="'+prefix,'href="/')
+  .replace('href="/concepts.css"','href="/concepts.css?v='+versionedAssets['concepts.css']+'"')
+  .replace('src="/concepts.js"','src="/concepts.js?v='+versionedAssets['concepts.js']+'"')
   .replace('<meta name="robots" content="noindex,nofollow">','<meta name="robots" content="index,follow">')
   .replace('</head>','<link rel="canonical" href="'+origin+route+'"><meta property="og:url" content="'+origin+route+'"></head>');
  if(html.includes('/conceitos/')||html.includes('chatgpt.site')||html.includes('127.0.0.1'))throw new Error('Preview reference on '+route);
@@ -34,7 +38,8 @@ const known=new Map(pages.map(p=>[p.route,p.html]));
 let internalLinks=0;
 for(const {route,html} of pages){
  for(const m of html.matchAll(/(?:src|href)="(\/[^"]*|#[^"]+)"/g)){
-  const [url,fragment]=m[1].split('#');
+  const [urlWithQuery,fragment]=m[1].split('#');
+  const url=urlWithQuery.split('?')[0];
   if(url.startsWith('/concept-media/')||/^\/concepts\.(css|js)$/.test(url)){await access(path.join(out,url));continue;}
   const target=url||route;
   if(!known.has(target))throw new Error('Broken internal link: '+route+' -> '+m[1]);
