@@ -1,6 +1,6 @@
 export const business = Object.freeze({
  name:'Garagem J85', address:'Av. das Nações, 883', district:'Parque Novo Oratório', city:'Santo André', state:'SP',
- whatsapp:'https://wa.me/message/47DEWPGQMSAWH1', phone:'+5511942835633',
+ whatsapp:'https://wa.me/message/KGPO3GDWKIGDK1', phone:'+5511942835633',
  maps:'https://maps.google.com/?cid=16547608104526683992',
  instagram:'https://www.instagram.com/garagem_j85/',
  aromaInstagram:'https://www.instagram.com/aroma85oficial/',
